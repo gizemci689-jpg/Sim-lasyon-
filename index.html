@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Türkiye Yaşam Simülatörü — Modüler 3D Açık Dünya</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="orientation-hint">En iyi deneyim için cihazı yatay (landscape) konumda kullan</div>
+
+  <!-- Üst HUD -->
+  <div id="top-hud">
+    <div class="hud-group">
+      <div class="hud-pill"><span class="badge-accent">TR-SIM</span> <strong id="hud-day-time">Gün 1 • 08:30</strong></div>
+      <div class="hud-pill"><span id="hud-season-weather">İlkbahar • Güneşli</span></div>
+      <div class="hud-pill">Nakit: <strong id="hud-cash">14.500₺</strong></div>
+      <div class="hud-pill">Banka: <strong id="hud-bank">32.000₺</strong></div>
+      <div class="hud-pill">Meslek: <strong id="hud-job">Çiftçi (Çırak)</strong></div>
+    </div>
+    <div class="hud-group">
+      <button class="btn-action" id="btn-phone">Telefon</button>
+      <button class="btn-action" id="btn-map">Harita</button>
+      <button class="btn-action" id="btn-inventory">Envanter</button>
+      <button class="btn-action" id="btn-settings">Ayarlar</button>
+      <button class="btn-action btn-emerald" id="btn-save">Kaydet</button>
+    </div>
+  </div>
+
+  <!-- Minimap -->
+  <div id="minimap-box">
+    <canvas id="minimap-canvas" width="136" height="136"></canvas>
+  </div>
+
+  <!-- İhtiyaçlar -->
+  <div id="needs-bar">
+    <div class="need-row"><span>Açlık</span><div class="need-track"><div id="need-hunger" class="need-fill" style="width:82%; background:#f59e0b;"></div></div><span id="need-hunger-val">82</span></div>
+    <div class="need-row"><span>Susuzluk</span><div class="need-track"><div id="need-thirst" class="need-fill" style="width:78%; background:#38bdf8;"></div></div><span id="need-thirst-val">78</span></div>
+    <div class="need-row"><span>Enerji</span><div class="need-track"><div id="need-energy" class="need-fill" style="width:88%; background:#10b981;"></div></div><span id="need-energy-val">88</span></div>
+    <div class="need-row"><span>Hijyen</span><div class="need-track"><div id="need-hygiene" class="need-fill" style="width:85%; background:#a78bfa;"></div></div><span id="need-hygiene-val">85</span></div>
+    <div class="need-row"><span>Mutluluk</span><div class="need-track"><div id="need-happiness" class="need-fill" style="width:80%; background:#f43f5e;"></div></div><span id="need-happiness-val">80</span></div>
+  </div>
+
+  <!-- Etkileşim İpucu -->
+  <div id="interaction-prompt">
+    <span id="prompt-text">[E] Etkileşim</span>
+    <button id="prompt-interact-btn">Aç</button>
+  </div>
+
+  <!-- Araç Göstergesi -->
+  <div id="vehicle-hud">
+    <div>
+      <div class="speed-num" id="veh-speed">0 km/s</div>
+      <div style="font-size:11px; color:#cbd5e1;" id="veh-name">Tofaş Doğan SLX</div>
+    </div>
+    <div style="font-size:12px; display:flex; flex-direction:column; gap:3px;">
+      <span id="veh-fuel">Yakıt: %85</span>
+      <span id="veh-light">Far: Açık</span>
+    </div>
+  </div>
+
+  <!-- Mobil / Alt Hızlı Kontroller -->
+  <div id="mobile-controls">
+    <div id="joystick-zone">
+      <div id="joystick-knob"></div>
+    </div>
+    <div id="action-buttons">
+      <button class="btn-action btn-gold" id="btn-vehicle">Bin / İn [E]</button>
+      <button class="btn-action" id="btn-camera">Kamera: <span id="hud-cam">Takip</span></button>
+    </div>
+  </div>
+
+  <!-- Bildirimler -->
+  <div id="toast-container"></div>
+
+  <!-- Modül Penceresi -->
+  <div id="modal-backdrop">
+    <div id="modal-window">
+      <div id="modal-header">
+        <h2 id="modal-title">Modül</h2>
+        <button id="modal-close">Kapat [Esc]</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

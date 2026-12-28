@@ -1,0 +1,482 @@
+/* Türkiye Yaşam Simülatörü v12 - Yatay (Landscape) AAA Stil ve Arayüz */
+:root {
+  --bg-glass: rgba(14, 19, 28, 0.78);
+  --bg-panel: rgba(20, 27, 39, 0.90);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --accent-tr: #e11d48;
+  --accent-gold: #f59e0b;
+  --accent-emerald: #10b981;
+  --accent-sky: #38bdf8;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #090d16;
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* Yatay ekran yönlendirme uyarısı (yalnızca çok dar dikey ekranlarda opsiyonel bilgi) */
+#orientation-hint {
+  display: none;
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(225, 29, 72, 0.9);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 60;
+  pointer-events: none;
+}
+
+@media (max-aspect-ratio: 1/1) and (max-width: 900px) {
+  #orientation-hint {
+    display: block;
+  }
+}
+
+/* Üst Durum Çubuğu */
+#top-hud {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.hud-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-pill {
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hud-pill strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.badge-accent {
+  background: rgba(225, 29, 72, 0.22);
+  border: 1px solid rgba(225, 29, 72, 0.5);
+  color: #fda4af;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* İhtiyaç Barları */
+#needs-bar {
+  position: fixed;
+  left: 12px;
+  bottom: 14px;
+  width: 245px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 10px 12px;
+  z-index: 20;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+.need-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 34px;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  margin-bottom: 6px;
+}
+
+.need-row:last-child {
+  margin-bottom: 0;
+}
+
+.need-track {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.need-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* Etkileşim & Araç Kontrolleri */
+#interaction-prompt {
+  position: fixed;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  color: #fef3c7;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  z-index: 25;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+#interaction-prompt button {
+  background: var(--accent-gold);
+  color: #111827;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Mobil / Dokunmatik Joystick & Butonlar */
+#mobile-controls {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 18;
+}
+
+#joystick-zone {
+  position: fixed;
+  left: 24px;
+  bottom: 135px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  pointer-events: auto;
+  display: none;
+  touch-action: none;
+}
+
+#joystick-knob {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.85);
+  left: 33px;
+  top: 33px;
+  pointer-events: none;
+}
+
+#action-buttons {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 340px;
+  pointer-events: auto;
+}
+
+.btn-action {
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn-action:hover {
+  background: rgba(30, 41, 59, 0.95);
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #0f172a;
+}
+
+.btn-emerald {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #06281e;
+}
+
+/* Modül Penceresi */
+#modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 13, 0.72);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+  padding: 16px;
+}
+
+#modal-window {
+  width: min(820px, 95vw);
+  max-height: 82vh;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+#modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.65);
+}
+
+#modal-header h2 {
+  margin: 0;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#modal-close {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-subtle);
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.module-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tab-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: var(--accent-tr);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-title {
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.card-desc {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.price-tag {
+  color: var(--accent-gold);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* Bildirim Toast */
+#toast-container {
+  position: fixed;
+  top: 64px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.toast {
+  background: rgba(15, 23, 42, 0.94);
+  border-left: 4px solid var(--accent-emerald);
+  border-top: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  color: #f8fafc;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  animation: fadeSlide 0.25s ease;
+}
+
+.toast.warn {
+  border-left-color: var(--accent-gold);
+}
+
+.toast.err {
+  border-left-color: var(--accent-tr);
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Minimap */
+#minimap-box {
+  position: fixed;
+  top: 62px;
+  left: 12px;
+  width: 136px;
+  height: 136px;
+  background: rgba(10, 15, 24, 0.82);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+  z-index: 19;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+#minimap-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Araç Gösterge Paneli */
+#vehicle-hud {
+  position: fixed;
+  right: 16px;
+  bottom: 72px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: none;
+  gap: 14px;
+  align-items: center;
+  z-index: 21;
+}
+
+.speed-num {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent-gold);
+}
+
+select, input[type="range"] {
+  accent-color: var(--accent-gold);
+}
+
+select {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
